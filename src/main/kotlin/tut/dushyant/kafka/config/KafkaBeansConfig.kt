@@ -21,60 +21,66 @@ import tut.dushyant.kafka.web.dto.KafkaWebDTO
 
 @Configuration
 @EnableKafka
-class KafkaBeansConfig (
-    val kafkaValues: KafkaValues
+class KafkaBeansConfig(
+	val kafkaValues: KafkaValues
 ) {
 
-    @Bean("testKafAdmin")
-    fun kafkaAdmin(): KafkaAdmin {
-        return KafkaAdmin(mapOf(
-            AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG to kafkaValues.bootstrapServers,
-            AdminClientConfig.SECURITY_PROTOCOL_CONFIG to kafkaValues.properties.securityProtocol,
-            "sasl.jaas.config" to kafkaValues.properties.sasl.jaas.config,
-            "sasl.mechanism" to kafkaValues.properties.sasl.mechanism
-        ))
-    }
+	@Bean("testKafAdmin")
+	fun kafkaAdmin(): KafkaAdmin {
+		return KafkaAdmin(
+			mapOf(
+				AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG to kafkaValues.bootstrapServers,
+				AdminClientConfig.SECURITY_PROTOCOL_CONFIG to kafkaValues.properties.securityProtocol,
+				"sasl.jaas.config" to kafkaValues.properties.sasl.jaas.config,
+				"sasl.mechanism" to kafkaValues.properties.sasl.mechanism
+			)
+		)
+	}
 
-    @Bean
-    fun kafkaTopic(): NewTopic {
-        return TopicBuilder.name(kafkaValues.topic)
-            .partitions(2)
-            .replicas(3)
-            .build()
-    }
+	@Bean
+	fun kafkaTopic(): NewTopic {
+		return TopicBuilder.name(kafkaValues.topic)
+			.partitions(2)
+			.replicas(3)
+			.build()
+	}
 
-    @Bean("testKafkaConsumer")
-    fun kafkaProducerFactory(): ProducerFactory<String, String> {
-        return DefaultKafkaProducerFactory<String, String>(mapOf(
-            ProducerConfig.BOOTSTRAP_SERVERS_CONFIG to kafkaValues.bootstrapServers,
-            ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG to "org.apache.kafka.common.serialization.StringSerializer",
-            ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG to "tut.dushyant.kafka.web.dto.KafkaWebDTOSerializer",
-            "security.protocol" to kafkaValues.properties.securityProtocol,
-            "sasl.jaas.config" to kafkaValues.properties.sasl.jaas.config,
-            "sasl.mechanism" to kafkaValues.properties.sasl.mechanism
-        ))
-    }
+	@Bean("testKafkaConsumer")
+	fun kafkaProducerFactory(): ProducerFactory<String, String> {
+		return DefaultKafkaProducerFactory<String, String>(
+			mapOf(
+				ProducerConfig.BOOTSTRAP_SERVERS_CONFIG to kafkaValues.bootstrapServers,
+				ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG to "org.apache.kafka.common.serialization.StringSerializer",
+				ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG to "tut.dushyant.kafka.web.dto.KafkaWebDTOSerializer",
+				"security.protocol" to kafkaValues.properties.securityProtocol,
+				"sasl.jaas.config" to kafkaValues.properties.sasl.jaas.config,
+				"sasl.mechanism" to kafkaValues.properties.sasl.mechanism
+			)
+		)
+	}
 
-    @Bean("testKafkaTemplate")
-    fun kafkaTemplate(): KafkaTemplate<String, String> {
-        return KafkaTemplate<String, String>(kafkaProducerFactory())
-    }
+	@Bean("testKafkaTemplate")
+	fun kafkaTemplate(): KafkaTemplate<String, String> {
+		return KafkaTemplate<String, String>(kafkaProducerFactory())
+	}
 
-    @Bean
-    fun kafkaListenerContainerFactory(): KafkaListenerContainerFactory<ConcurrentMessageListenerContainer<String, KafkaWebDTO>> {
-        return ConcurrentKafkaListenerContainerFactory<String, KafkaWebDTO>().apply {
-            consumerFactory = DefaultKafkaConsumerFactory(mapOf(
-                ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG to kafkaValues.bootstrapServers,
-                ConsumerConfig.GROUP_ID_CONFIG to kafkaValues.groupId,
-                ConsumerConfig.AUTO_OFFSET_RESET_CONFIG to "earliest",
-                ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG to "org.apache.kafka.common.serialization.StringDeserializer",
-                ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG to "tut.dushyant.kafka.web.dto.KafkaWebDTODeserializer",
-                "security.protocol" to kafkaValues.properties.securityProtocol,
-                "sasl.jaas.config" to kafkaValues.properties.sasl.jaas.config,
-                "sasl.mechanism" to kafkaValues.properties.sasl.mechanism
-            ))
-            setConcurrency(2)
-            containerProperties.ackMode = ContainerProperties.AckMode.MANUAL
-        }
-    }
+	@Bean
+	fun kafkaListenerContainerFactory(): KafkaListenerContainerFactory<ConcurrentMessageListenerContainer<String, KafkaWebDTO>> {
+		return ConcurrentKafkaListenerContainerFactory<String, KafkaWebDTO>().apply {
+			consumerFactory = DefaultKafkaConsumerFactory(
+				mapOf(
+					ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG to kafkaValues.bootstrapServers,
+					ConsumerConfig.GROUP_ID_CONFIG to kafkaValues.groupId,
+					ConsumerConfig.AUTO_OFFSET_RESET_CONFIG to "earliest",
+					ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG to "org.apache.kafka.common.serialization.StringDeserializer",
+					ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG to "tut.dushyant.kafka.web.dto.KafkaWebDTODeserializer",
+					"security.protocol" to kafkaValues.properties.securityProtocol,
+					"sasl.jaas.config" to kafkaValues.properties.sasl.jaas.config,
+					"sasl.mechanism" to kafkaValues.properties.sasl.mechanism
+				)
+			)
+			setConcurrency(2)
+			containerProperties.ackMode = ContainerProperties.AckMode.MANUAL
+		}
+	}
 }

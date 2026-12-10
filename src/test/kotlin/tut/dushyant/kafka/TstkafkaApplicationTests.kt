@@ -8,9 +8,11 @@ import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.kafka.core.KafkaTemplate
+import org.springframework.kafka.test.context.EmbeddedKafka
 import tut.dushyant.kafka.web.dto.KafkaWebDTO
 
-@SpringBootTest
+@SpringBootTest(properties = ["kafka.properties.security-protocol=PLAINTEXT"])
+@EmbeddedKafka(kraft = true, topics = ["test"], partitions = 2, bootstrapServersProperty = "kafka.bootstrap-servers")
 class TstkafkaApplicationTests {
 
     companion object {
